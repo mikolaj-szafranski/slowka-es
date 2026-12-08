@@ -1,0 +1,661 @@
+/* ------------------------------------------------------------------
+   Style aplikacji. Mobile-first, ciemny motyw.
+   Kolory i odstępy zmieniasz w zmiennych :root poniżej.
+------------------------------------------------------------------- */
+:root {
+  color-scheme: dark;
+  --bg: #0f1115;
+  --surface: #181b22;
+  --surface-2: #20242d;
+  --border: #2b303b;
+  --text: #e8eaf0;
+  --muted: #98a0b3;
+  --accent: #6c8cff;
+  --accent-contrast: #0b0e18;
+  --good: #3ecf8e;
+  --good-bg: rgba(62, 207, 142, 0.14);
+  --bad: #ff6b6b;
+  --bad-bg: rgba(255, 107, 107, 0.14);
+  --warn: #f5b942;
+  --warn-bg: rgba(245, 185, 66, 0.14);
+  --radius: 14px;
+  --gap: 12px;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.4;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+
+#root {
+  min-height: 100dvh;
+}
+.screen {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 12px 14px calc(96px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-height: 100dvh;
+}
+.screen.no-bar {
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
+/* ----------------------------------------------------------- przyciski */
+.btn {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 12px 16px;
+  min-height: 46px;
+  font-weight: 600;
+  transition: transform 0.05s, background 0.15s;
+}
+.btn:active {
+  transform: scale(0.98);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+.btn-good {
+  background: var(--good);
+  border-color: var(--good);
+  color: #06210f;
+}
+.btn-bad {
+  background: var(--bad-bg);
+  border-color: var(--bad);
+  color: var(--bad);
+}
+.btn-ghost {
+  background: transparent;
+}
+.btn-small {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 0.9rem;
+}
+.btn-row {
+  display: flex;
+  gap: 8px;
+}
+.btn-row > .btn {
+  flex: 1;
+}
+.kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0 5px;
+  margin-left: 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-align: center;
+}
+@media (hover: none) {
+  .kbd {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------- nagłówek */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+}
+.topbar h1 {
+  font-size: 1.25rem;
+  margin: 0;
+}
+.topbar .grow {
+  flex: 1;
+  min-width: 0;
+}
+.title-sub {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.icon-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  min-width: 42px;
+  height: 42px;
+  font-size: 1.1rem;
+}
+.pill {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* ------------------------------------------------------------- karty / banery */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+.banner {
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.banner.warn {
+  background: var(--warn-bg);
+  border-color: var(--warn);
+  color: var(--warn);
+}
+.banner.bad {
+  background: var(--bad-bg);
+  border-color: var(--bad);
+  color: var(--bad);
+}
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: 0.85rem;
+}
+h2 {
+  font-size: 1.1rem;
+  margin: 0 0 6px;
+}
+
+/* ------------------------------------------------------------- pasek postępu */
+.stagebar {
+  display: flex;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface-2);
+  min-width: 56px;
+}
+.stagebar > .mastered {
+  background: var(--good);
+}
+.stagebar > .learning {
+  background: var(--warn);
+}
+.legend {
+  display: flex;
+  gap: 12px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 5px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.dot.mastered {
+  background: var(--good);
+  border-color: var(--good);
+}
+.dot.learning {
+  background: var(--warn);
+  border-color: var(--warn);
+}
+
+/* ------------------------------------------------------------- drzewo */
+.tree {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.node {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.node-head,
+.set-row {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+}
+.node-head .chevron {
+  background: none;
+  border: none;
+  padding: 4px;
+  width: 28px;
+  height: 28px;
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+.node-head .chevron.open {
+  transform: rotate(90deg);
+}
+.node-title {
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  font-weight: 700;
+  min-width: 0;
+}
+.node-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  min-width: 84px;
+}
+.children {
+  border-top: 1px solid var(--border);
+}
+.children .node {
+  border: none;
+  border-radius: 0;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+.children .node:first-child {
+  border-top: none;
+}
+.set-row {
+  grid-template-columns: auto 1fr auto;
+  cursor: pointer;
+  border-top: 1px solid var(--border);
+}
+.set-row:first-child {
+  border-top: none;
+}
+.set-row:active {
+  background: var(--surface-2);
+}
+.set-row .name {
+  min-width: 0;
+}
+.set-row .name small {
+  display: block;
+  color: var(--muted);
+}
+input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+  margin: 0;
+}
+
+.action-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 17, 21, 0.96);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--border);
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+}
+.action-bar > div {
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.action-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------- pytania */
+.question {
+  text-align: center;
+  padding: 22px 14px;
+}
+.question .label {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-bottom: 8px;
+}
+.question .prompt {
+  font-size: 1.6rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.choices {
+  display: grid;
+  gap: 10px;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  width: 100%;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  min-height: 56px;
+  font-size: 1.05rem;
+}
+.choice .num {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.choice.selected {
+  border-color: var(--accent);
+}
+.choice.correct {
+  border-color: var(--good);
+  background: var(--good-bg);
+}
+.choice.wrong {
+  border-color: var(--bad);
+  background: var(--bad-bg);
+}
+.choice:disabled {
+  cursor: default;
+}
+
+.typing {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.typing-input {
+  width: 100%;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 1.2rem;
+  outline: none;
+}
+.typing-input:focus {
+  border-color: var(--accent);
+}
+.typing-input.good {
+  border-color: var(--good);
+  background: var(--good-bg);
+}
+.typing-input.almost {
+  border-color: var(--warn);
+  background: var(--warn-bg);
+}
+.typing-input.bad {
+  border-color: var(--bad);
+  background: var(--bad-bg);
+}
+.accent-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.accent-bar button {
+  min-width: 38px;
+  height: 38px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 1.05rem;
+}
+
+.reveal {
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.reveal.good {
+  border-color: var(--good);
+  background: var(--good-bg);
+}
+.reveal.almost {
+  border-color: var(--warn);
+  background: var(--warn-bg);
+}
+.reveal.bad {
+  border-color: var(--bad);
+  background: var(--bad-bg);
+}
+.reveal .title {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.reveal .answer {
+  font-size: 1.3rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.reveal .example {
+  margin-top: 6px;
+  color: var(--muted);
+  font-style: italic;
+}
+.diff-mark {
+  color: var(--accent-contrast);
+  background: var(--warn);
+  border-radius: 4px;
+  padding: 0 2px;
+}
+.your-answer {
+  margin-top: 6px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------- Learn / test: nagłówek trybu */
+.mode-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mode-head .grow {
+  flex: 1;
+  min-width: 0;
+}
+.round-dots {
+  display: flex;
+  gap: 5px;
+  margin-top: 6px;
+}
+.round-dots span {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.round-dots span.done {
+  background: var(--good);
+}
+.round-dots span.current {
+  background: var(--accent);
+}
+
+/* ------------------------------------------------------------- podsumowania */
+.summary {
+  text-align: center;
+}
+.summary .big {
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.summary.score-good .big {
+  color: var(--good);
+}
+.summary.score-mid .big {
+  color: var(--warn);
+}
+.summary.score-low .big {
+  color: var(--bad);
+}
+.word-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+.word-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--surface-2);
+  border-radius: 10px;
+}
+.word-list .miss {
+  color: var(--bad);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------- fiszki */
+.flip {
+  perspective: 1200px;
+  height: 280px;
+  cursor: pointer;
+  outline: none;
+}
+.flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.35s ease;
+}
+.flip.flipped .flip-inner {
+  transform: rotateY(180deg);
+}
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 1.8rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.face.back {
+  transform: rotateY(180deg);
+}
+.face .example {
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--muted);
+  font-style: italic;
+}
+.face .hint {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .flip-inner {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------- ustawienia */
+.setting {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.segmented {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.segmented button {
+  flex: 1;
+  background: var(--surface);
+  border: none;
+  padding: 11px 8px;
+  font-weight: 600;
+}
+.segmented button.on {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+select {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+}
+label.inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.center {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  min-height: 60dvh;
+  gap: 10px;
+}

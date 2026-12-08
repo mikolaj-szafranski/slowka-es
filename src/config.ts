@@ -13,7 +13,7 @@
  *
  * Gdy jest pusty (''), aplikacja używa wbudowanych danych przykładowych (src/data/sample.csv).
  */
-export const SHEET_CSV_URL = '';
+export const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ_K0Ng04sx9BLprL_i54dCHYZ2JgeUxQtn8sQmfXwQ23e3E4ruZfgeOlfVdQI36ClhZIi8yUEfPF0r/pub?gid=738692272&single=true&output=csv';
 
 /** Ile słówek w jednej rundzie trybu Learn. */
 export const ROUND_SIZE = 7;

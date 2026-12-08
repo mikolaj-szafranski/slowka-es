@@ -1,15 +1,19 @@
 /**
  * Sprawdzanie wpisanej odpowiedzi.
  *
- *  correct – zgodność z dokładnością do wielkości liter i spacji na końcach,
- *  almost  – różni się tylko akcentami/ogonkami (á é í ó ú ñ ą ę ...), ¿¡ lub końcową interpunkcją,
+ *  correct – zgodność z dokładnością do wielkości liter, spacji i interpunkcji
+ *             (. … , ; : ! ? ¡ ¿ " ' ( ) -); akcenty muszą się zgadzać,
+ *  almost  – różni się tylko akcentami/ogonkami (á é í ó ú ñ ą ę ...),
  *  wrong   – reszta.
+ *
+ * Oryginalny zapis z interpunkcją zostaje w `matched` i na ekranie – normalizacja
+ * służy tylko do porównania.
  *
  * Każdy wariant z `accepted` jest poprawną odpowiedzią. Rodzajnik (el/la/...) jest
  * wymagany albo opcjonalny (opts.articles) – dotyczy tylko odpowiedzi po hiszpańsku.
  */
 import type { Lang } from '../types';
-import { collapse, leadingArticle, looseForm, strictForm, stripArticle } from './text';
+import { collapse, leadingArticle, looseForm, punctForm, stripArticle } from './text';
 
 export type Verdict = 'correct' | 'almost' | 'wrong';
 
@@ -36,8 +40,8 @@ export interface CheckResult {
 const RANK: Record<Verdict, number> = { wrong: 0, almost: 1, correct: 2 };
 
 function judge(input: string, expected: string, opts: CheckOptions): Verdict {
-  let a = strictForm(input);
-  let b = strictForm(expected);
+  let a = punctForm(input);
+  let b = punctForm(expected);
   let la = looseForm(input);
   let lb = looseForm(expected);
 

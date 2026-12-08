@@ -23,22 +23,78 @@ describe('parseCsv', () => {
 
 describe('splitVariants', () => {
   it('dzieli warianty po "/"', () => {
-    expect(splitVariants('dawniej/kiedyś', 'pl')).toEqual(['dawniej', 'kiedyś']);
-    expect(splitVariants('dawniej / kiedyś', 'pl')).toEqual(['dawniej', 'kiedyś']);
+    expect(splitVariants('dawniej/kiedyś', 'pl')).toEqual(['dawniej', 'kiedyś', 'dawniej/kiedyś']);
+    expect(splitVariants('dawniej / kiedyś', 'pl')).toEqual(['dawniej', 'kiedyś', 'dawniej / kiedyś']);
   });
   it('rozwija wspólny rzeczownik: el/la estudiante', () => {
-    expect(splitVariants('el/la estudiante', 'es')).toEqual(['el estudiante', 'la estudiante']);
+    expect(splitVariants('el/la estudiante', 'es')).toEqual(['el estudiante', 'la estudiante', 'el/la estudiante']);
   });
   it('rozwija końcówki żeńskie: amigo/a, niños/as, profesor/a', () => {
-    expect(splitVariants('amigo/a', 'es')).toEqual(['amigo', 'amiga']);
-    expect(splitVariants('los niños/as', 'es')).toEqual(['los niños', 'los niñas']);
-    expect(splitVariants('profesor/a', 'es')).toEqual(['profesor', 'profesora']);
+    expect(splitVariants('amigo/a', 'es')).toEqual(['amigo', 'amiga', 'amigo/a']);
+    expect(splitVariants('los niños/as', 'es')).toEqual(['los niños', 'los niñas', 'los niños/as']);
+    expect(splitVariants('profesor/a', 'es')).toEqual(['profesor', 'profesora', 'profesor/a']);
   });
   it('nie dzieli wewnątrz nawiasów', () => {
     expect(splitVariants('(él/ella) habla', 'es')).toEqual(['(él/ella) habla']);
   });
   it('zwykły tekst zostaje jednym wariantem', () => {
     expect(splitVariants('la casa', 'es')).toEqual(['la casa']);
+  });
+
+  it('średnik rozdziela znaczenia i zostawia pełny zapis', () => {
+    expect(splitVariants('dobry wieczór; dobranoc', 'pl')).toEqual([
+      'dobry wieczór',
+      'dobranoc',
+      'dobry wieczór; dobranoc',
+    ]);
+    expect(splitVariants('widzieć; oglądać', 'pl')).toEqual(['widzieć', 'oglądać', 'widzieć; oglądać']);
+  });
+
+  it('przecinek tylko między pojedynczymi słowami; policjant(ka) to dwie formy', () => {
+    expect(splitVariants('mój, moja', 'pl')).toEqual(['mój', 'moja', 'mój, moja']);
+    expect(splitVariants('lekarz, lekarka', 'pl')).toEqual(['lekarz', 'lekarka', 'lekarz, lekarka']);
+    expect(splitVariants('policjant(ka)', 'pl')).toEqual(['policjant', 'policjantka', 'policjant(ka)']);
+    // przecinek w dopisku nie rozcina znaczenia
+    expect(splitVariants('być (cecha, tożsamość)', 'pl')).toEqual(['być', 'być (cecha, tożsamość)']);
+  });
+
+  it('ukośnik z niepełnym członem dokleja wspólny kontekst, a nie urwany ogon', () => {
+    expect(splitVariants('caer bien / mal', 'es')).toEqual(['caer bien', 'caer mal', 'caer bien / mal']);
+    expect(splitVariants('trabajar de / como', 'es')).toEqual(['trabajar de', 'trabajar como', 'trabajar de / como']);
+    expect(splitVariants('en esa / aquella época', 'es')).toEqual([
+      'en esa época',
+      'en aquella época',
+      'en esa / aquella época',
+    ]);
+    expect(splitVariants('caer bien / mal', 'es')).not.toContain('mal');
+    expect(splitVariants('trabajar de / como', 'es')).not.toContain('como');
+  });
+
+  it('pełne alternatywy po ukośniku zostają bez sklejania', () => {
+    expect(splitVariants('encantado / encantada', 'es')).toEqual([
+      'encantado',
+      'encantada',
+      'encantado / encantada',
+    ]);
+    expect(splitVariants('el profesor / la profesora', 'es')).toEqual([
+      'el profesor',
+      'la profesora',
+      'el profesor / la profesora',
+    ]);
+  });
+
+  it('opcjonalne (cerca) i rodzajnik un/una nie dają fragmentu „¿Hay un”', () => {
+    const v = splitVariants('¿Hay un/una… por aquí (cerca)?', 'es');
+    expect(v).not.toContain('¿Hay un');
+    expect(v).toEqual([
+      '¿Hay un… por aquí?',
+      '¿Hay una… por aquí?',
+      '¿Hay un… por aquí (cerca)?',
+      '¿Hay una… por aquí (cerca)?',
+      '¿Hay un/una… por aquí (cerca)?',
+    ]);
+    // nawias jest opcjonalny także przy wpisywaniu – interpunkcja znika przy porównaniu
+    expect(v.some((x) => x.includes('(cerca)'))).toBe(true);
   });
 });
 
@@ -79,9 +135,9 @@ describe('parseWords', () => {
   it('warianty z "/" trafiają do esVariants / plVariants', () => {
     const words = parseWords(sampleCsv);
     const antes = words.find((w) => w.es === 'antes')!;
-    expect(antes.plVariants).toEqual(['dawniej', 'kiedyś']);
+    expect(antes.plVariants).toEqual(['dawniej', 'kiedyś', 'dawniej/kiedyś']);
     const vecino = words.find((w) => w.es.startsWith('el vecino'))!;
-    expect(vecino.esVariants).toEqual(['el vecino', 'la vecina']);
+    expect(vecino.esVariants).toEqual(['el vecino', 'la vecina', 'el vecino/la vecina']);
   });
 
   it('działa bez nagłówka (kolejność domyślna) i pomija wiersze bez tłumaczenia', () => {

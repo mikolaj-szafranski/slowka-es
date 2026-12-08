@@ -16,14 +16,33 @@ export function collapse(s: string): string {
   return s.normalize('NFC').replace(/\s+/g, ' ').trim();
 }
 
-/** Forma „ścisła”: bez różnic w wielkości liter i spacjach, ale z akcentami i ¿¡. */
+/**
+ * Znaki ignorowane przy porównywaniu odpowiedzi.
+ * Zamieniamy je na spację, żeby „antes...ahora” i „antes ahora” znaczyły to samo.
+ */
+const PUNCT_RE = /[.…,;:!?¡¿"'“”„«»‘’()\u2010\u2011\u2013\u2014-]/g;
+
+/** Usuwa interpunkcję i zwija spacje. Akcenty zostają. */
+export function stripPunctuation(s: string): string {
+  return collapse(s.replace(PUNCT_RE, ' '));
+}
+
+/** Forma „ścisła”: bez różnic w wielkości liter i spacjach, ale z akcentami i interpunkcją. */
 export function strictForm(s: string): string {
   return collapse(s).toLowerCase();
 }
 
-/** Forma „luźna”: dodatkowo bez akcentów, ¿¡ i końcowej interpunkcji. */
+/**
+ * Forma do zaliczenia odpowiedzi: bez wielkości liter, interpunkcji i zbędnych spacji,
+ * ale z akcentami. „antes... ahora” i „antes ahora” są tu równe; „qué” i „que” – nie.
+ */
+export function punctForm(s: string): string {
+  return stripPunctuation(strictForm(s));
+}
+
+/** Forma „luźna”: jak punctForm, dodatkowo bez akcentów i ogonków. */
 export function looseForm(s: string): string {
-  return collapse(stripAccents(strictForm(s)).replace(/[¿¡.,;:!?…]/g, ''));
+  return stripPunctuation(stripAccents(strictForm(s)));
 }
 
 const ARTICLE_RE = /^(el|la|los|las|un|una|unos|unas)\s+/;

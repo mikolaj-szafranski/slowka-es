@@ -14,7 +14,7 @@ import { pickRoundWords } from './pool';
 import { applyAnswer, mergeProgress, stageCounts, type ProgressData } from './progress';
 import { progressKey } from './direction';
 import { seededRng } from './text';
-import { parseWords } from '../data/parse';
+import { parseWords, splitVariants } from '../data/parse';
 import type { Word } from '../types';
 
 const es = { lang: 'es', articles: 'required' } as const;
@@ -44,13 +44,33 @@ describe('checkAnswer', () => {
     expect(checkAnswer('el ano', ['el año'], es).verdict).toBe('almost');
   });
 
-  it('brak ¿ i ? = prawie dobrze, zaznacza brakujące znaki', () => {
+  it('brak ¿ i ? przy braku akcentu = prawie dobrze, zaznacza brakujące znaki', () => {
     const r = checkAnswer('Como te llamas', ['¿Cómo te llamas?'], es);
     expect(r.verdict).toBe('almost');
     const marked = r.diff!.filter((p) => p.mark).map((p) => p.text).join('');
     expect(marked).toContain('¿');
     expect(marked).toContain('ó');
     expect(marked).toContain('?');
+  });
+
+  it('sama interpunkcja nie odbiera poprawnej odpowiedzi i nie zmienia zapisu wzorca', () => {
+    const r = checkAnswer('antes ahora', ['antes... ahora'], es);
+    expect(r.verdict).toBe('correct');
+    expect(r.matched).toBe('antes... ahora');
+    expect(r.diff).toBeNull();
+    expect(checkAnswer('antes...ahora', ['antes... ahora'], es).verdict).toBe('correct');
+    expect(checkAnswer('qué tal', ['¿Qué tal?'], es)).toMatchObject({ verdict: 'correct', matched: '¿Qué tal?' });
+    expect(checkAnswer('hola', ['"hola"'], es).verdict).toBe('correct');
+    expect(checkAnswer('bien ahora', ['bien-ahora'], es).verdict).toBe('correct');
+    expect(checkAnswer('a b', ['a, b'], es).verdict).toBe('correct');
+    expect(checkAnswer('a b', ['a; b'], es).verdict).toBe('correct');
+    expect(checkAnswer('por aquí cerca', ['por aquí (cerca)'], es).verdict).toBe('correct');
+    expect(checkAnswer("hola", ["'hola'"], es).verdict).toBe('correct');
+  });
+
+  it('brak akcentu zostaje „prawie”, nawet gdy interpunkcja też się różni', () => {
+    expect(checkAnswer('que tal', ['¿Qué tal?'], es).verdict).toBe('almost');
+    expect(checkAnswer('por aqui cerca', ['por aquí (cerca)'], es).verdict).toBe('almost');
   });
 
   it('akcent w złym miejscu / inna litera = źle', () => {
@@ -89,6 +109,37 @@ describe('checkAnswer', () => {
     const r = checkAnswer('el jugo', ['el zumo', 'el jugo'], es);
     expect(r.verdict).toBe('correct');
     expect(r.matched).toBe('el jugo');
+  });
+
+  it('warianty z arkusza: pełny zapis i każdy człon, bez urwanych ogonów', () => {
+    const accept = (raw: string, lang: 'es' | 'pl') => [...splitVariants(raw, lang)];
+    const opts = (lang: 'es' | 'pl') => ({ lang, articles: 'required' as const });
+    const esRaw = 'caer bien / mal';
+    expect(checkAnswer('caer mal', accept(esRaw, 'es'), opts('es')).verdict).toBe('correct');
+    expect(checkAnswer('caer bien', accept(esRaw, 'es'), opts('es')).verdict).toBe('correct');
+    expect(checkAnswer(esRaw, accept(esRaw, 'es'), opts('es')).verdict).toBe('correct');
+    expect(checkAnswer('mal', accept(esRaw, 'es'), opts('es')).verdict).toBe('wrong');
+
+    const como = 'trabajar de / como';
+    expect(checkAnswer('trabajar como', accept(como, 'es'), opts('es')).verdict).toBe('correct');
+    expect(checkAnswer('como', accept(como, 'es'), opts('es')).verdict).toBe('wrong');
+
+    const plRaw = 'dobry wieczór; dobranoc';
+    expect(checkAnswer('dobranoc', accept(plRaw, 'pl'), opts('pl')).verdict).toBe('correct');
+    expect(checkAnswer(plRaw, accept(plRaw, 'pl'), opts('pl')).verdict).toBe('correct');
+
+    const pair = 'mój, moja';
+    expect(checkAnswer('moja', accept(pair, 'pl'), opts('pl')).verdict).toBe('correct');
+    expect(checkAnswer('mój moja', accept(pair, 'pl'), opts('pl')).verdict).toBe('correct');
+
+    const job = 'policjant(ka)';
+    expect(checkAnswer('policjantka', accept(job, 'pl'), opts('pl')).verdict).toBe('correct');
+    expect(checkAnswer('policjant', accept(job, 'pl'), opts('pl')).verdict).toBe('correct');
+
+    const donde = '¿Hay un/una… por aquí (cerca)?';
+    expect(checkAnswer('Hay una por aqui', accept(donde, 'es'), opts('es')).verdict).toBe('almost');
+    expect(checkAnswer('Hay una por aquí cerca', accept(donde, 'es'), opts('es')).verdict).toBe('correct');
+    expect(checkAnswer('Hay un', accept(donde, 'es'), opts('es')).verdict).toBe('wrong');
   });
 
   it('diffExpected nie podświetla spacji', () => {
